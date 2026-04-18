@@ -1,0 +1,16 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`local storage tests gets array from storage 1`] = `
+[
+  {
+    "prop1": "boop",
+    "prop2": "beep",
+  },
+  {
+    "prop1": "boop",
+    "prop2": "beep",
+  },
+]
+`;
+
+exports[`local storage tests puts array in locale storage, can be retrieved 1`] = `"[{"prop1":"boop","prop2":"beep"},{"prop1":"boop","prop2":"beep"}]"`;

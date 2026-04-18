@@ -1,0 +1,32 @@
+{
+  "name": "flippable",
+  "version": "0.0.1",
+  "description": "node app to manage stuff to sell on second hand marketplaces",
+  "license": "MIT",
+  "author": "Benjamin Hauser",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
+    "test:backend": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js tests/backend",
+    "test:frontend": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js tests/frontend",
+    "create-testdata": "node scripts/testing/prepare-runtime-test-data.mjs",
+    "start": "node app.js",
+    "start-dotenv": "node --env-file=.env app.js",
+    "start-debug": "node --env-file=.env.testing app.js",
+    "stop": "node stopServer.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.0.3",
+    "globals": "^17.4.0",
+    "jest": "^30.3.0",
+    "jest-environment-jsdom": "^30.3.0",
+    "prettier": "^3.8.1"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3"
+  }
+}
