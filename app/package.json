@@ -7,14 +7,7 @@
   "type": "module",
   "main": "app.js",
   "scripts": {
-    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
-    "test:backend": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js tests/backend",
-    "test:frontend": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js tests/frontend",
-    "create-testdata": "node scripts/testing/prepare-runtime-test-data.mjs",
-    "start": "node app.js",
-    "start-dotenv": "node --env-file=.env app.js",
-    "start-debug": "node --env-file=.env.testing app.js",
-    "stop": "node stopServer.js"
+    "start": "node app.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
