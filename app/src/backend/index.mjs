@@ -1,15 +1,8 @@
 import server from "./server.mjs";
 import { getPort } from "./utils/envUtils.mjs";
-import { setupMiddleware } from "./middleware/middlewareSetup.mjs";
-
-// Setup middleware globally
-setupMiddleware();
-
-// Import route files with dynamic imports (must be after setupMiddleware)
-await import("./routes/authApi.mjs");
-await import("./routes/articleApi.mjs");
-await import("./routes/userApi.mjs");
-await import("./routes/navigation.mjs");
+await import("./controller/mainController.mjs");
+await import("./controller/articleController.mjs");
+await import("./controller/loginController.mjs");
 
 const portNum = getPort(process.env);
 

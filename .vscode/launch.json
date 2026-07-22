@@ -5,10 +5,11 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "command": "npm run start-debug",
+            "command": "npm run start",
             "name": "Flippables Debug",
             "request": "launch",
-            "type": "node-terminal"
+            "type": "node-terminal",
+            "cwd": "${workspaceFolder}/app"
         }
     ]
 }
