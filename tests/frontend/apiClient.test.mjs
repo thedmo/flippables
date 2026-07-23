@@ -2,13 +2,15 @@ import { jest } from "@jest/globals";
 import {
   createUser,
   deleteItem,
+  deleteUser,
   getAuthStatus,
   getItems,
   getUsers,
   login,
+  logout,
   updateUserPassword,
   updateUserRole,
-} from "../../src/frontend/js/services/apiClient.js";
+} from "../../app/src/frontend/js/services/apiClient.js";
 
 describe("frontend apiClient (node-compatible)", () => {
   let originalFetch;
@@ -39,7 +41,7 @@ describe("frontend apiClient (node-compatible)", () => {
     });
 
     await expect(getItems()).resolves.toEqual(items);
-    expect(global.fetch).toHaveBeenCalledWith("/api/articles", { cache: "no-store" });
+    expect(global.fetch).toHaveBeenCalledWith("/api/articles", { cache: "no-store", credentials: "same-origin" });
   });
 
   test("getItems returns empty array and redirects on 401", async () => {
@@ -68,7 +70,7 @@ describe("frontend apiClient (node-compatible)", () => {
     });
 
     await expect(deleteItem("a1")).resolves.toBeUndefined();
-    expect(global.fetch).toHaveBeenCalledWith("/api/articles/a1", { method: "DELETE" });
+    expect(global.fetch).toHaveBeenCalledWith("/api/articles/a1", { method: "DELETE", credentials: "same-origin" });
   });
 
   test("getUsers returns parsed JSON on success", async () => {
@@ -80,7 +82,7 @@ describe("frontend apiClient (node-compatible)", () => {
     });
 
     await expect(getUsers()).resolves.toEqual(users);
-    expect(global.fetch).toHaveBeenCalledWith("/api/users", { cache: "no-store" });
+    expect(global.fetch).toHaveBeenCalledWith("/api/users", { cache: "no-store", credentials: "same-origin" });
   });
 
   test("createUser posts payload and returns created user", async () => {
@@ -96,7 +98,25 @@ describe("frontend apiClient (node-compatible)", () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username: "bob", password: "pw", role: "user" }),
+      credentials: "same-origin",
     });
+  });
+
+  test("getAuthStatus returns the authenticated user state", async () => {
+    const authStatus = {
+      authenticated: true,
+      user: { id: "u1", username: "alice", role: "admin" },
+      mustChangePassword: false,
+    };
+
+    global.fetch = jest.fn().mockResolvedValue({
+      status: 200,
+      ok: true,
+      json: async () => authStatus,
+    });
+
+    await expect(getAuthStatus()).resolves.toEqual(authStatus);
+    expect(global.fetch).toHaveBeenCalledWith("/api/auth-status", { cache: "no-store", credentials: "same-origin" });
   });
 
   test("updateUserRole sends PATCH request", async () => {
@@ -108,10 +128,11 @@ describe("frontend apiClient (node-compatible)", () => {
     });
 
     await expect(updateUserRole("u1", "manager")).resolves.toEqual(updated);
-    expect(global.fetch).toHaveBeenCalledWith("/api/users/u1", {
+    expect(global.fetch).toHaveBeenCalledWith("/api/users/u1/role", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ role: "manager" }),
+      credentials: "same-origin",
     });
   });
 
@@ -128,6 +149,20 @@ describe("frontend apiClient (node-compatible)", () => {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ password: "new-password" }),
+      credentials: "same-origin",
+    });
+  });
+
+  test("deleteUser sends DELETE request", async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      status: 204,
+      ok: true,
+    });
+
+    await expect(deleteUser("u1")).resolves.toBeUndefined();
+    expect(global.fetch).toHaveBeenCalledWith("/api/users/u1", {
+      method: "DELETE",
+      credentials: "same-origin",
     });
   });
 
@@ -135,7 +170,7 @@ describe("frontend apiClient (node-compatible)", () => {
     global.fetch = jest.fn().mockResolvedValue({
       status: 401,
       ok: false,
-      json: async () => ({ message: "authentication failed" }),
+      text: async () => JSON.stringify({ message: "authentication failed" }),
     });
 
     await expect(login({ username: "bad", password: "wrong" })).resolves.toEqual({
@@ -148,14 +183,31 @@ describe("frontend apiClient (node-compatible)", () => {
   });
 
   test("login returns ok result on success", async () => {
+    const loggedInUser = { user: { id: "u1", username: "alice", role: "admin" }, mustChangePassword: true };
     global.fetch = jest.fn().mockResolvedValue({
-      status: 302,
+      status: 200,
       ok: true,
+      text: async () => JSON.stringify(loggedInUser),
     });
 
     await expect(login({ username: "alice", password: "pw" })).resolves.toEqual({
       ok: true,
-      status: 302,
+      status: 200,
+      ...loggedInUser,
+    });
+  });
+
+  test("logout posts to the logout endpoint", async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      status: 200,
+      ok: true,
+      text: async () => JSON.stringify({ loggedOut: true }),
+    });
+
+    await expect(logout()).resolves.toEqual({ ok: true, status: 200, loggedOut: true });
+    expect(global.fetch).toHaveBeenCalledWith("/api/logout", {
+      method: "POST",
+      credentials: "same-origin",
     });
   });
 });

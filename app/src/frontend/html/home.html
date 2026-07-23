@@ -1,36 +1,123 @@
 <!DOCTYPE html>
-<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7"> <![endif]-->
-<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8"> <![endif]-->
-<!--[if IE 8]>         <html class="no-js lt-ie9"> <![endif]-->
-<!--[if gt IE 8]>      <html class="no-js"> <!--<![endif]-->
-<html>
-
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>Flippables (╯°□°）╯︵ ┻━┻</title>
-    <meta name="description" content="">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="">
+    <title>Flippables</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
-    <div>
-        <button id="addNewItemButton">Add new ...</button>
-    </div>
+    <main class="app-shell">
+        <header class="app-hero">
+            <div>
+                <p class="eyebrow">Flippables</p>
+                <h1>Articles, accounts, and session state in one place</h1>
+                <p id="authStatus" class="status-message" aria-live="polite"></p>
+            </div>
 
-    <div id="newItemForm" hidden="true">
-        <form>
-            <label for="titleInput" title="Title"></label>
-            <input id="titleInput" type="text" />
-            <label for="descriptionInput" title="Title"></label>
-            <textarea id="descriptionInput"></textarea>
-            <button type="submit">Add New</button>
-            <button id="resetButton" type="reset">Cancel</button>
-        </form>
-    </div>
+            <div class="hero-actions">
+                <button id="addNewItemButton" type="button">Add new article</button>
+                <button id="exportCsvButton" type="button">Export CSV</button>
+                <button id="toggleAdminPanelButton" type="button" hidden>Manage users</button>
+                <button id="logoutButton" type="button">Log out</button>
+            </div>
+        </header>
 
-    <script src="/pages/home.js"></script>
+        <section id="passwordPrompt" class="card overlay-card" hidden>
+            <div class="card-header">
+                <div>
+                    <p class="eyebrow">Security step</p>
+                    <h2>Set your new administrator password</h2>
+                </div>
+            </div>
+            <form id="passwordForm" class="stack-form">
+                <label for="newPasswordInput">New password</label>
+                <input id="newPasswordInput" type="password" autocomplete="new-password" required>
+
+                <label for="confirmPasswordInput">Confirm password</label>
+                <input id="confirmPasswordInput" type="password" autocomplete="new-password" required>
+
+                <div class="form-actions">
+                    <button type="submit">Save password</button>
+                </div>
+            </form>
+            <p id="passwordMessage" class="status-message" aria-live="polite"></p>
+        </section>
+
+        <section class="card admin-card" id="adminPanel" hidden>
+            <div class="card-header">
+                <div>
+                    <p class="eyebrow">Administration</p>
+                    <h2>User management</h2>
+                </div>
+                <button id="closeAdminPanelButton" type="button">Close</button>
+            </div>
+
+            <form id="createUserForm" class="stack-form admin-card__form">
+                <label for="newUserNameInput">Username</label>
+                <input id="newUserNameInput" type="text" autocomplete="off" required>
+
+                <label for="newUserPasswordInput">Password</label>
+                <input id="newUserPasswordInput" type="password" autocomplete="new-password" required>
+
+                <label for="newUserRoleInput">Role</label>
+                <select id="newUserRoleInput">
+                    <option value="user">User</option>
+                    <option value="manager">Manager</option>
+                    <option value="admin">Admin</option>
+                </select>
+
+                <div class="form-actions">
+                    <button type="submit">Create user</button>
+                </div>
+            </form>
+
+            <p id="userMessage" class="status-message" aria-live="polite"></p>
+            <div id="usersContainer" class="users-list"></div>
+        </section>
+
+        <section class="card list-card">
+            <div class="card-header">
+                <div>
+                    <p class="eyebrow">Inventory</p>
+                    <h2>Stored articles</h2>
+                </div>
+            </div>
+            <div id="itemsContainer" class="items-list"></div>
+        </section>
+        
+        <section class="card overlay-card" id="newItemForm" hidden>
+            <div class="card-header">
+                <div>
+                    <p class="eyebrow">Create</p>
+                    <h2>New article draft</h2>
+                </div>
+                <p id="draftModeLabel" class="item-meta"></p>
+            </div>
+            <form id="newItemDraftForm" class="stack-form">
+                <label for="titleInput">Title</label>
+                <input id="titleInput" type="text" />
+                <label for="descriptionInput">Description</label>
+                <textarea id="descriptionInput" rows="4"></textarea>
+                <label for="initialPriceInput">Starting price</label>
+                <input id="initialPriceInput" type="number" min="0" step="0.01" />
+                <label for="instantBuyPriceInput">Direct price</label>
+                <input id="instantBuyPriceInput" type="number" min="0" step="0.01" />
+                <label for="sellingPriceInput">Selling price</label>
+                <input id="sellingPriceInput" type="number" min="0" step="0.01" />
+                <label for="draftImageInput">Images</label>
+                <input id="draftImageInput" type="file" accept="image/*" multiple />
+                <div id="draftImagesContainer" class="draft-images"></div>
+                <div class="form-actions">
+                    <button type="submit">Add new</button>
+                    <button id="resetButton" type="reset">Cancel</button>
+                </div>
+            </form>
+            <p id="itemMessage" class="status-message" aria-live="polite"></p>
+        </section>
+
+        <script type="module" src="/pages/home.js"></script>
+    </main>
 </body>
-
 </html>

@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 export class Article {
   _id = "";
   _userId = "";
@@ -27,7 +29,7 @@ export class Article {
 
   constructor(name, id, userId, imagePaths = []) {
     this.name = name;
-    this._id = id ?? crypto.randomUUID();
+    this._id = id ?? randomUUID();
     this._userId = userId;
     this._imagePaths = Array.isArray(imagePaths) ? imagePaths : [];
   }

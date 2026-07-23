@@ -2,8 +2,8 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import * as userStorageService from "../../src/backend/persistence/userStorageService.mjs";
-import { verifyPassword, hashPassword } from "../../src/backend/utils/authUtils.mjs";
+import * as userStorageService from "../../app/src/backend/persistence/userStorageService.mjs";
+import { verifyPassword, hashPassword } from "../../app/src/backend/utils/authUtils.mjs";
 
 function createServiceForFile(filePath) {
   const usersFileUrl = pathToFileURL(filePath);
@@ -116,6 +116,7 @@ describe("UserStorageService", () => {
     expect(users).toHaveLength(1);
     expect(users[0].username).toBe("admin");
     expect(users[0].role).toBe("admin");
+    expect(users[0].mustChangePassword).toBe(false);
     await expect(verifyPassword("supersecret", users[0].password)).resolves.toBe(true);
   });
 

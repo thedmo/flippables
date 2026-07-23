@@ -27,3 +27,13 @@ Articles, that are stored, show their title in the list and an image, if one was
 When an article is clicked on, it is expanded and shows all information stored for it (data from the form).
 Also, an article constains a checkbox, das indicates, if the article was already sold or not and it has a button, that enbables for deleting it.
 deleting an item causes the item to be removed from the data (also its images)
+
+The ui contains a button that allows for exporting a csv formatted list with all products available to the user.
+
+All products are accessible to all users.
+
+# User Management
+
+User should be able to login and logout.
+First user is an Admin which has to set a password upon first login (default password is 'FlipThisPassword').
+Admins can create new, alter or delete users (not himself).

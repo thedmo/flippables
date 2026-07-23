@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import * as itemsStoreService from "../../src/backend/persistence/itemsStoreService.mjs";
+import * as itemsStoreService from "../../app/src/backend/persistence/itemsStoreService.mjs";
 
 function createServiceForFile(filePath) {
   const itemsUrl = pathToFileURL(filePath);

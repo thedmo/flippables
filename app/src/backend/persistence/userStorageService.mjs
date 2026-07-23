@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { hashPassword } from "../utils/authUtils.mjs";
+import { hashPassword, isPasswordHash } from "../utils/authUtils.mjs";
 import { getAdminCredentials, getStorageFileUrls } from "../utils/envUtils.mjs";
 import { ensureJsonArrayFile, readJsonArrayFile, writeJsonFile } from "../utils/persistenceUtils.mjs";
 
@@ -45,13 +45,19 @@ export const toSafeUser = (user) => {
 };
 
 export const normalizeUserRecord = (user) => {
-  return {
+  const normalizedUser = {
     id: typeof user?.id === "string" && user.id.trim() ? user.id : randomUUID(),
     username: typeof user?.username === "string" ? user.username.trim() : "",
     password: typeof user?.password === "string" ? user.password : "",
     role: sanitizeRole(user?.role),
     refreshToken: typeof user?.refreshToken === "string" ? user.refreshToken : "",
   };
+
+  if (typeof user?.mustChangePassword === "boolean") {
+    normalizedUser.mustChangePassword = user.mustChangePassword;
+  }
+
+  return normalizedUser;
 };
 
 export const getAllUsers = async () => {
@@ -90,7 +96,7 @@ export const migratePlaintextPasswords = async () => {
   let changed = false;
 
   for (const user of users) {
-    if (typeof user?.password !== "string" || !user.password || isBcryptHash(user.password)) {
+    if (typeof user?.password !== "string" || !user.password || isPasswordHash(user.password)) {
       continue;
     }
 
@@ -154,6 +160,7 @@ export const ensureAdminFromEnvironment = async (environment = process.env) => {
     password: await hashPassword(adminPassword),
     role: "admin",
     refreshToken: "",
+    mustChangePassword: false,
   });
 
   await saveAllUsers(users);
@@ -194,21 +201,38 @@ export const createUser = async ({ username, password, role }) => {
 };
 
 export const refresh = async (user) => {
-  if (!user?.id) {
+  return setUserRefreshToken(user?.id, user?.refreshToken);
+};
+
+export const findUserBySessionToken = async (sessionToken) => {
+  if (!sessionToken) {
     return null;
   }
 
   const users = await getAllUsers();
-  const userIndex = users.findIndex((candidate) => candidate?.id === user.id);
+  return users.find((candidate) => candidate?.refreshToken === sessionToken) || null;
+};
+
+export const setUserRefreshToken = async (userId, refreshToken) => {
+  if (!userId) {
+    return null;
+  }
+
+  const users = await getAllUsers();
+  const userIndex = users.findIndex((candidate) => candidate?.id === userId);
 
   if (userIndex < 0) {
     return null;
   }
 
-  users[userIndex].refreshToken = typeof user?.refreshToken === "string" ? user.refreshToken : "";
+  users[userIndex].refreshToken = typeof refreshToken === "string" ? refreshToken : "";
   await saveAllUsers(users);
 
   return toSafeUser(users[userIndex]);
+};
+
+export const clearUserRefreshToken = async (userId) => {
+  return setUserRefreshToken(userId, "");
 };
 
 export const ensureAtLeastOneAdmin = async () => {
@@ -255,9 +279,26 @@ export const setUserPassword = async (userId, password) => {
   }
 
   users[userIndex].password = await hashPassword(password);
+  users[userIndex].mustChangePassword = false;
   await saveAllUsers(users);
 
   return toSafeUser(users[userIndex]);
+};
+
+export const deleteUserById = async (userId) => {
+  if (!userId) {
+    return false;
+  }
+
+  const users = await getAllUsers();
+  const remainingUsers = users.filter((user) => user?.id !== userId);
+
+  if (remainingUsers.length === users.length) {
+    return false;
+  }
+
+  await saveAllUsers(remainingUsers);
+  return true;
 };
 
 export const countAdmins = async () => {

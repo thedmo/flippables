@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flippables Login</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main class="auth-shell">
+        <section class="auth-panel">
+            <p class="eyebrow">Flippables</p>
+            <h1>Sign in to manage articles</h1>
+            <p class="auth-note">Use your account credentials. The first administrator starts with <strong>FlipThisPassword</strong> and must change it after first login.</p>
+
+            <form id="loginForm" class="auth-form">
+                <label for="usernameInput">Username</label>
+                <input id="usernameInput" name="username" type="text" autocomplete="username" required>
+
+                <label for="passwordInput">Password</label>
+                <input id="passwordInput" name="password" type="password" autocomplete="current-password" required>
+
+                <button type="submit">Sign in</button>
+            </form>
+
+            <p id="loginMessage" class="status-message" aria-live="polite"></p>
+        </section>
+    </main>
+    <script type="module" src="/pages/login.js"></script>
+</body>
+</html>

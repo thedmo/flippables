@@ -1,12 +1,38 @@
-/**
- * @jest-environment jsdom
- */
-
 import {
   getList,
   storeItemInList,
   storeList,
-} from "../../app/src/frontend/js/services/localStorageUtils";
+} from "../../app/src/frontend/js/services/localStorageUtils.js";
+
+class LocalStorageMock {
+  constructor() {
+    this.store = new Map();
+  }
+
+  clear() {
+    this.store.clear();
+  }
+
+  getItem(key) {
+    return this.store.has(key) ? this.store.get(key) : null;
+  }
+
+  setItem(key, value) {
+    this.store.set(key, String(value));
+  }
+
+  removeItem(key) {
+    this.store.delete(key);
+  }
+}
+
+beforeEach(() => {
+  global.localStorage = new LocalStorageMock();
+});
+
+afterEach(() => {
+  delete global.localStorage;
+});
 
 function getTestArray() {
   const item1 = { prop1: "boop", prop2: "beep" };

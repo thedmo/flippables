@@ -1,5 +1,5 @@
-import { authenticatePassword } from "../../src/backend/utils/authUtils.mjs";
-import { hashPassword } from "../../src/backend/utils/authUtils.mjs";
+import { authenticatePassword } from "../../app/src/backend/utils/authUtils.mjs";
+import { hashPassword } from "../../app/src/backend/utils/authUtils.mjs";
 
 describe("authService helper", () => {
   test("returns false when username or password is missing", async () => {

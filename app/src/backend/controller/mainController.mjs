@@ -1,19 +1,57 @@
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import server from "../server.mjs";
+import { getAuthenticatedUser } from "../utils/requestAuth.mjs";
 
-const homePagePath = path.join(process.cwd(), "src", "frontend", "html", "home.html");
-const loginPagePath = path.join(process.cwd(), "src", "frontend", "html", "login.html");
+const homePagePath = fileURLToPath(new URL("../../frontend/html/home.html", import.meta.url));
+const loginPagePath = fileURLToPath(new URL("../../frontend/html/login.html", import.meta.url));
 
-// Todo check auth state (server token)
+const sendHomeOrLogin = async (req, res) => {
+  const user = await getAuthenticatedUser(req);
 
-server.get("/home.html", (req, res) => {
+  if (!user) {
+    res.redirect("/login.html");
+    return;
+  }
+
   res.sendFile(homePagePath);
+};
+
+const sendLoginOrHome = async (req, res) => {
+  const user = await getAuthenticatedUser(req);
+
+  if (user) {
+    res.redirect("/home.html");
+    return;
+  }
+
+  res.sendFile(loginPagePath);
+};
+
+server.get("/home.html", async (req, res) => {
+  await sendHomeOrLogin(req, res);
+});
+
+server.get("/login.html", async (req, res) => {
+  await sendLoginOrHome(req, res);
 });
 
 server.get("/", async (req, res) => {
-  res.redirect("/home.html");
+  const user = await getAuthenticatedUser(req);
+
+  if (user) {
+    res.redirect("/home.html");
+    return;
+  }
+
+  res.redirect("/login.html");
 });
 
-server.get("/{*path}", (req, res) => {
-  res.redirect("/home.html");
+server.get("/{*path}", async (req, res, next) => {
+  if (req.path?.startsWith("/api/")) {
+    next();
+    return;
+  }
+
+  await sendHomeOrLogin(req, res);
 });
